@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Intelligent</title>
+    <meta name="theme-color" content="#16845b">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">P<span>·</span>ARK</div>
+
+        <nav>
+            <a href="#accueil">Accueil</a>
+            <a href="#places">Disponibilité</a>
+            <a href="#reservation">Réservation</a>
+        </nav>
+
+        <a class="header-button" href="#reservation">Réserver une place</a>
+    </header>
+
+    <main>
+
+        <section class="hero" id="accueil">
+            <div class="hero-content">
+                <p class="eyebrow">STATIONNEMENT CONNECTÉ</p>
+
+                <h1>Le parking<br>devient <span>intelligent.</span></h1>
+
+                <p class="hero-description">
+                    Consultez l'état des places en temps réel, réservez votre
+                    créneau et entrez avec un simple code à 4 chiffres.
+                </p>
+
+                <a href="#places" class="primary-button">
+                    Voir les disponibilités ↓
+                </a>
+            </div>
+
+            <div class="hero-visual">
+                <div class="parking-icon">P</div>
+
+                <div class="hero-status" id="hero-status">
+                    <span class="status-dot"></span>
+                    Système connecté
+                </div>
+            </div>
+        </section>
+
+        <section class="parking-section" id="places">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ÉTAT DU PARKING</p>
+                    <h2>Nos emplacements</h2>
+                    <p class="section-sub">
+                        <span id="total-places">3</span> places · mise à jour en temps réel
+                    </p>
+                </div>
+
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot"></span>
+                    Connexion en cours...
+                </div>
+            </div>
+
+            <div class="summary">
+                <div class="tile-free">
+                    <strong id="available-places">—</strong>
+                    <span>Places libres</span>
+                </div>
+
+                <div class="tile-reserved">
+                    <strong id="reserved-places">—</strong>
+                    <span>Places réservées</span>
+                </div>
+
+                <div class="tile-occupied">
+                    <strong id="occupied-places">—</strong>
+                    <span>Places occupées</span>
+                </div>
+            </div>
+
+            <div class="parking-grid" id="parking-grid">
+                <p class="loading">Chargement des places...</p>
+            </div>
+
+            <div class="legend">
+                <span><i style="background: var(--green)"></i>Libre : aucune réservation en cours</span>
+                <span><i style="background: var(--amber)"></i>Réservée : en attente du véhicule</span>
+                <span><i style="background: var(--red)"></i>Occupée : véhicule présent sur la place</span>
+            </div>
+
+            <p class="update-info" id="last-update">
+                En attente des données...
+            </p>
+        </section>
+
+        <section class="reservation-section" id="reservation">
+
+            <div class="reservation-head">
+                <p class="eyebrow">RÉSERVATION EN LIGNE</p>
+                <h2>Réservez votre place</h2>
+                <p>Choisissez votre emplacement et votre créneau d'une heure.</p>
+            </div>
+
+            <div class="booking-layout">
+
+                <div class="booking-card">
+                    <form id="reservation-form">
+
+                        <div class="field full">
+                            <label for="nom-client">Nom et prénom</label>
+                            <input type="text" id="nom-client" autocomplete="name" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="email-client">Adresse e-mail (le code d'accès y sera envoyé)</label>
+                            <input type="email" id="email-client" autocomplete="email" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="place-id">Emplacement</label>
+                            <select id="place-id" required>
+                                <option value="">Choisir une place</option>
+                                <option value="1">Place 1</option>
+                                <option value="2">Place 2</option>
+                                <option value="3">Place 3</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="date-reservation">Date</label>
+                            <input type="date" id="date-reservation" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="heure-reservation">Heure de début</label>
+                            <input type="time" id="heure-reservation" required>
+                        </div>
+
+                        <div class="field full">
+                            <button type="button" class="quick-fill" id="btn-bientot">
+                                ⏱ Démarrer dans 2 minutes (pour tester)
+                            </button>
+                        </div>
+
+                        <p id="conflit-message" hidden></p>
+
+                        <div class="form-footer">
+                            <button type="submit" class="primary-button" id="btn-reserver">
+                                Confirmer la réservation
+                            </button>
+                            <p class="slot-note">Durée fixe : 1 heure</p>
+                        </div>
+                    </form>
+
+                    <p id="reservation-message"></p>
+                </div>
+
+                <aside class="booking-card slots-card">
+                    <h3>Créneaux déjà réservés</h3>
+                    <p class="slots-sub" id="slots-sub">Pour la place et la date choisies</p>
+
+                    <div class="slots-list" id="creneaux-reserves">
+                        <p class="slots-hint">
+                            Choisissez une place et une date pour voir les créneaux déjà pris.
+                        </p>
+                    </div>
+
+                    <div class="how-it-works">
+                        <strong>Comment entrer ?</strong><br>
+                        1. Réservez et recevez votre code par e-mail.<br>
+                        2. À l'entrée, tapez le code sur le clavier puis <strong>#</strong>.<br>
+                        3. Le code fonctionne dès 10 minutes avant votre début.
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Parking Intelligent — Projet académique</p>
+    </footer>
+
+</body>
+</html>
